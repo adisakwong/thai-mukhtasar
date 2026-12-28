@@ -83,6 +83,14 @@
     return item.text || '';
   }
 
+  function getArabicText(surah, ayah) {
+    var verses = AYAH_MAP[Number(surah)] || [];
+    for(var i = 0; i < verses.length; i++) {
+      if(Number(verses[i].verse) === Number(ayah)) return verses[i].text || '';
+    }
+    return '';
+  }
+
   function getEnglishText(key) {
     var item = EN[key];
     if(!item) return '';
@@ -177,9 +185,23 @@
     if(Array.isArray(data.thematic_ayat) && data.thematic_ayat.length) {
       for(var i = 0; i < data.thematic_ayat.length; i++) {
         var item = data.thematic_ayat[i];
+        var ayatRange = String(item.ayat_range || '-');
+        var rangeMatch = ayatRange.match(/^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/);
+        var rangeStart = rangeMatch ? parseInt(rangeMatch[1], 10) : '';
+        var rangeEnd = rangeMatch ? parseInt(rangeMatch[2] || rangeMatch[1], 10) : '';
+        var detailId = 'maqasid-ayah-details-' + surahId + '-' + i;
         itemsHtml += '<div class="maqasid-item">' +
                      '<div class="maqasid-label">' + (item.theme || '') + '</div>' +
-                     '<div class="maqasid-range">ช่วงอายะฮ์: ' + (item.ayat_range || '-') + '</div>' +
+                     '<div class="maqasid-range maqasid-range-actions"><button type="button" class="maqasid-range-btn"' +
+                     ' data-start="' + rangeStart + '" data-end="' + rangeEnd + '"' +
+                       ' data-detail="thai" aria-expanded="false" aria-controls="' + detailId + '-thai"' +
+                     (rangeMatch ? '' : ' disabled') + '>อรรถาธิบายช่วงอายะฮ์: ' + ayatRange + '</button>' +
+                     '<button type="button" class="maqasid-range-btn maqasid-quran-btn"' +
+                       ' data-start="' + rangeStart + '" data-end="' + rangeEnd + '"' +
+                       ' data-detail="quran" aria-expanded="false" aria-controls="' + detailId + '-quran"' +
+                     (rangeMatch ? '' : ' disabled') + '>กุรอานช่วงอายะฮ์: ' + ayatRange + '</button></div>' +
+                       '<div class="maqasid-ayah-details" id="' + detailId + '-thai" hidden></div>' +
+                       '<div class="maqasid-ayah-details" id="' + detailId + '-quran" hidden></div>' +
                      '</div>';
       }
     } else {
@@ -817,6 +839,52 @@
         if(selected && selected >= 1 && selected <= 114) {
           renderMaqasidModal(selected);
         }
+      });
+    }
+
+    var maqasidContent = $('#maqasidPopupContent');
+    if(maqasidContent) {
+      maqasidContent.addEventListener('click', function(e) {
+        var rangeButton = e.target.closest('.maqasid-range-btn');
+        if(!rangeButton || rangeButton.disabled) return;
+
+        var itemCard = rangeButton.closest('.maqasid-item');
+        var detailType = rangeButton.dataset.detail;
+        var details = itemCard.querySelector('#' + rangeButton.getAttribute('aria-controls'));
+        if(details.childElementCount) {
+          details.hidden = !details.hidden;
+          rangeButton.setAttribute('aria-expanded', String(!details.hidden));
+          return;
+        }
+
+        var surahId = maqasidSelect.value;
+        var start = parseInt(rangeButton.dataset.start, 10);
+        var end = parseInt(rangeButton.dataset.end, 10);
+        var fragment = document.createDocumentFragment();
+        for(var ayah = start; ayah <= end; ayah++) {
+          var verseText = detailType === 'quran' ? getArabicText(surahId, ayah) : getThaiText(surahId + ':' + ayah);
+          var verse = document.createElement('div');
+          verse.className = 'maqasid-ayah-detail';
+          var verseNumber = document.createElement('strong');
+          verseNumber.textContent = 'อายะฮ์ ' + ayah;
+          verse.appendChild(verseNumber);
+          if(detailType === 'quran') {
+            var arabicText = document.createElement('div');
+            arabicText.className = 'maqasid-ayah-arabic';
+            arabicText.dir = 'rtl';
+            arabicText.lang = 'ar';
+            arabicText.textContent = verseText || 'ไม่พบข้อมูลอายะฮ์ภาษาอาหรับ';
+            verse.appendChild(arabicText);
+          } else {
+            var translation = document.createElement('p');
+            translation.textContent = verseText || 'ไม่พบข้อมูลตัฟซีรภาษาไทยสำหรับอายะฮ์นี้';
+            verse.appendChild(translation);
+          }
+          fragment.appendChild(verse);
+        }
+        details.appendChild(fragment);
+        details.hidden = false;
+        rangeButton.setAttribute('aria-expanded', 'true');
       });
     }
 

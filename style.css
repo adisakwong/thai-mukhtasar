@@ -654,7 +654,7 @@ header .surah-nav-card {
   gap: 18px;
   color: #0f172a;
   max-height: calc(88vh - 154px);
-  background: linear-gradient(180deg, #F8E3A1 0%, #E8BF36 65%, #D09B18 100%);
+  background: #fff;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 24px;
   box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
@@ -698,6 +698,78 @@ header .surah-nav-card {
 .maqasid-item .maqasid-range {
   font-size: 14px;
   color: #cbd5e1;
+}
+
+.maqasid-range-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.maqasid-range-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.maqasid-range-btn:hover:not(:disabled),
+.maqasid-range-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.maqasid-range-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.maqasid-range-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.maqasid-ayah-details {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.maqasid-ayah-details[hidden] {
+  display: none;
+}
+
+.maqasid-ayah-detail {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  line-height: 1.8;
+}
+
+.maqasid-ayah-detail strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #fff;
+}
+
+.maqasid-ayah-detail p {
+  margin: 0;
+}
+
+.maqasid-ayah-arabic {
+  font-family: var(--font-arabic);
+  font-size: var(--arabic-size);
+  line-height: 2;
+  text-align: right;
 }
 
 .maqasid-item + .maqasid-item {

@@ -14,7 +14,7 @@
 - เล่นเสียงอ่านอายะฮ์ (Mishary Al-Afasy) — ทีละอายะฮ์หรือทั้งซูเราะห์
 - บุ๊กมาร์กอายะฮ์ที่ชอบ (บันทึกใน Local Storage)
 - คัดลอกข้อความอายะฮ์
-- Maqasid overview แสดงหัวข้อธีมและช่วงอายะฮ์ของแต่ละประเด็น
+- Maqasid overview แสดงหัวข้อธีมและช่วงอายะฮ์ของแต่ละประเด็น พร้อมปุ่มแสดงอรรถาธิบายภาษาไทยและอายะฮ์ภาษาอาหรับตามช่วง
 - มี Help popup สำหรับดูคำอธิบายวิธีใช้และแนวทางอ่าน
 - แสดงชื่อซูเราะห์ภาษาอังกฤษและจำนวนอายะฮ์ (ไม่มีป้ายประเภทซูเราะห์)
 - เปลี่ยนฟอนต์ภาษาอาหรับได้ (Uthmanic Hafs, KFGQPC Nastaleeq, PDMS Saleem Quran)
@@ -29,6 +29,7 @@
 | `english-mukhtasar.js` | ข้อมูลคำแปลภาษาอังกฤษ (Mukhtasar) |
 | `surah_data.js` | ข้อมูลซูเราะห์ทั้ง 114 ซูเราะห์ |
 | `quran_uthmani_data.js` | ข้อความอัลกุรอานภาษาอาหรับ (ร่างอุษมานี) |
+| `maqasid_data.js` | ข้อมูล Maqasid และช่วงอายะฮ์ตามธีม |
 | `fonts/` | ฟอนต์ภาษาอาหรับ |
 
 ## วิธีใช้งาน
@@ -74,6 +75,7 @@ A web application for Tadabbur the Quran with Mukhtasar Thai translation and Eng
 - Audio recitation (Mishary Al-Afasy) — per verse or full surah
 - Bookmark favorite ayahs (saved in Local Storage)
 - Copy ayah text
+- Maqasid overview with thematic ayah ranges; expand a range to view Thai tafsir or the Arabic Quran verses
 - Previous/Next surah navigation
 - Switchable Arabic fonts (Uthmanic Hafs, KFGQPC Nastaleeq, PDMS Saleem Quran)
 - Keyboard shortcuts: Left/Right arrows for surah navigation, Escape to close modals
@@ -87,6 +89,7 @@ A web application for Tadabbur the Quran with Mukhtasar Thai translation and Eng
 | `english-mukhtasar.js` | English translation data (Mukhtasar) |
 | `surah_data.js` | All 114 surah metadata |
 | `quran_uthmani_data.js` | Arabic Quran text (Uthmani script) |
+| `maqasid_data.js` | Maqasid themes and ayah ranges |
 | `fonts/` | Arabic fonts |
 
 ## Usage
