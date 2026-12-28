@@ -23,6 +23,13 @@
   var isAutoPlayingSurah = false;
   var bookmarks = JSON.parse(localStorage.getItem('quran_bookmarks') || '[]');
   var appSettings = JSON.parse(localStorage.getItem('quran_settings') || '{}');
+  var maqasidBookmarks = [];
+  try {
+    maqasidBookmarks = JSON.parse(localStorage.getItem('maqasid_range_bookmarks') || '[]');
+    if(!Array.isArray(maqasidBookmarks)) maqasidBookmarks = [];
+  } catch(e) {
+    maqasidBookmarks = [];
+  }
 
   if(!appSettings.arabicFont) {
     appSettings.arabicFont = 'KFGQPC Nastaleeq';
@@ -167,6 +174,7 @@
     }
     select.value = String(surahId);
     var data = getMaqasidSurahData(surahId);
+    renderMaqasidBookmarks();
     var content = $('#maqasidPopupContent');
     if(!content) return;
     if(!data) {
@@ -199,9 +207,12 @@
                      '<button type="button" class="maqasid-range-btn maqasid-quran-btn"' +
                        ' data-start="' + rangeStart + '" data-end="' + rangeEnd + '"' +
                        ' data-detail="quran" aria-expanded="false" aria-controls="' + detailId + '-quran"' +
-                     (rangeMatch ? '' : ' disabled') + '>กุรอานช่วงอายะฮ์: ' + ayatRange + '</button></div>' +
-                       '<div class="maqasid-ayah-details" id="' + detailId + '-thai" hidden></div>' +
-                       '<div class="maqasid-ayah-details" id="' + detailId + '-quran" hidden></div>' +
+                     (rangeMatch ? '' : ' disabled') + '>กุรอานช่วงอายะฮ์: ' + ayatRange + '</button>' +
+                     '<button type="button" class="maqasid-save-range-btn"' +
+                       ' data-start="' + rangeStart + '" data-end="' + rangeEnd + '"' +
+                       (rangeMatch ? '' : ' disabled') + '>⭐</button></div>' +
+                       '<div class="maqasid-ayah-details" id="' + detailId + '-thai' + '" hidden></div>' +
+                       '<div class="maqasid-ayah-details" id="' + detailId + '-quran' + '" hidden></div>' +
                      '</div>';
       }
     } else {
@@ -554,7 +565,7 @@
         setTimeout(function() {
           var target = document.querySelector('.ayah-card[data-key="' + currentSurah + ':' + appSettings.defaultAyah + '"]');
           if(target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 220);
+        }, 200);
       }
     }
   }
@@ -773,7 +784,7 @@
         $('#ayahs-container').style.display = 'none';
         $('#mushaf-container').style.display = 'block';
       } else {
-        this.innerHTML = '🎴 การ์ด';
+        this.innerHTML = '🎴 อรรถาธิบาย';
         $('#ayahs-container').style.display = 'flex';
         $('#mushaf-container').style.display = 'none';
       }
@@ -845,6 +856,17 @@
     var maqasidContent = $('#maqasidPopupContent');
     if(maqasidContent) {
       maqasidContent.addEventListener('click', function(e) {
+        var saveButton = e.target.closest('.maqasid-save-range-btn');
+        if(saveButton && !saveButton.disabled) {
+          var surahId = parseInt(maqasidSelect.value, 10);
+          var start = parseInt(saveButton.dataset.start, 10);
+          var end = parseInt(saveButton.dataset.end, 10);
+          var itemCard = saveButton.closest('.maqasid-item');
+          var label = itemCard ? itemCard.querySelector('.maqasid-label') : null;
+          saveMaqasidBookmark(surahId, start, end, label ? label.textContent : '');
+          return;
+        }
+
         var rangeButton = e.target.closest('.maqasid-range-btn');
         if(!rangeButton || rangeButton.disabled) return;
 
@@ -956,6 +978,128 @@
         }
       }
     });
+  }
+
+  function saveMaqasidBookmarks() {
+    localStorage.setItem('maqasid_range_bookmarks', JSON.stringify(maqasidBookmarks));
+  }
+
+  function saveMaqasidBookmark(surahId, start, end, name) {
+    surahId = parseInt(surahId, 10);
+    start = parseInt(start, 10);
+    end = parseInt(end, 10);
+    var data = getMaqasidSurahData(surahId);
+    var maxAyah = data ? parseInt(data.max_ayat, 10) : 0;
+
+    if(!surahId || !start || !end || start < 1 || end < start || (maxAyah && end > maxAyah)) {
+      showToast('กรุณากำหนดช่วงอายะฮ์ให้ถูกต้อง');
+      return false;
+    }
+
+    var bookmarkName = String(name || '').trim();
+    if(!bookmarkName) {
+      bookmarkName = (SURAH_TH[surahId] || 'ซูเราะห์ ' + surahId) + ' อายะฮ์ ' + start + (start === end ? '' : '-' + end);
+    }
+
+    maqasidBookmarks.unshift({
+      id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      surah: surahId,
+      start: start,
+      end: end,
+      name: bookmarkName,
+      created: Date.now()
+    });
+    saveMaqasidBookmarks();
+    renderMaqasidBookmarks();
+    showToast('บันทึกช่วงอายะฮ์ไว้แล้ว');
+    return true;
+  }
+
+  function deleteMaqasidBookmark(id) {
+    for(var i = 0; i < maqasidBookmarks.length; i++) {
+      if(maqasidBookmarks[i].id === id) {
+        maqasidBookmarks.splice(i, 1);
+        saveMaqasidBookmarks();
+        renderMaqasidBookmarks();
+        showToast('ลบ bookmark แล้ว');
+        return;
+      }
+    }
+  }
+
+  function openMaqasidBookmark(bookmark) {
+    var surah = parseInt(bookmark.surah, 10);
+    var start = parseInt(bookmark.start, 10);
+    var end = parseInt(bookmark.end, 10);
+    if(!surah || !start || !end) return;
+
+    var overlay = $('#maqasidModal');
+    if(!overlay) return;
+
+    renderMaqasidModal(surah);
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    var content = $('#maqasidPopupContent');
+    if(!content) return;
+
+    var targetItem = null;
+    var items = content.querySelectorAll('.maqasid-item');
+
+    for(var i = 0; i < items.length; i++) {
+      items[i].hidden = false;
+      items[i].classList.remove('maqasid-bookmark-focus');
+
+      var rangeButton = items[i].querySelector('.maqasid-range-btn[data-detail="thai"]');
+      var itemStart = rangeButton ? parseInt(rangeButton.dataset.start, 10) : 0;
+      var itemEnd = rangeButton ? parseInt(rangeButton.dataset.end, 10) : 0;
+
+      if(!targetItem && itemStart === start && itemEnd === end) {
+        targetItem = items[i];
+      }
+    }
+
+    if(targetItem) {
+      targetItem.classList.add('maqasid-bookmark-focus');
+      setTimeout(function() {
+        targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
+  }
+
+  function renderMaqasidBookmarks() {
+    var list = $('#maqasidBookmarkList');
+    if(!list) return;
+    list.innerHTML = '';
+
+    if(!maqasidBookmarks.length) {
+      list.innerHTML = '<div class="maqasid-bookmark-empty">ยังไม่มีช่วงอายะฮ์ที่บันทึกไว้</div>';
+      return;
+    }
+
+    for(var i = 0; i < maqasidBookmarks.length; i++) {
+      (function(bookmark) {
+        var item = document.createElement('div');
+        item.className = 'maqasid-bookmark-item';
+
+        var openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'maqasid-bookmark-open';
+        openBtn.textContent = bookmark.name + ' • ซูเราะห์ ' + bookmark.surah + ' : ' + bookmark.start + '-' + bookmark.end;
+        openBtn.addEventListener('click', function() { openMaqasidBookmark(bookmark); });
+
+        var deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'maqasid-bookmark-delete';
+        deleteBtn.title = 'ลบ bookmark';
+        deleteBtn.textContent = '×';
+        deleteBtn.addEventListener('click', function() { deleteMaqasidBookmark(bookmark.id); });
+
+        item.appendChild(openBtn);
+        item.appendChild(deleteBtn);
+        list.appendChild(item);
+      })(maqasidBookmarks[i]);
+    }
   }
 
   try {

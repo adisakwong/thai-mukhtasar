@@ -1171,3 +1171,148 @@ header .surah-nav-card {
   :root { --arabic-size: 26px; --translation-size: 14px; }
   .surah-grid { grid-template-columns: 1fr; padding: 12px; }
 }
+
+/* Maqasid range bookmarks */
+.maqasid-bookmark-toolbar {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 120px 120px auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.maqasid-bookmark-toolbar input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.maqasid-save-btn,
+.maqasid-save-range-btn {
+  border: 1px solid var(--gold-dim);
+  border-radius: 8px;
+  background: rgba(229, 194, 120, 0.15);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.maqasid-save-btn {
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+
+.maqasid-save-range-btn {
+  flex: 0 0 42px;
+  min-width: 42px;
+  padding: 5px 8px;
+}
+
+.maqasid-save-range-btn:hover,
+.maqasid-save-btn:hover {
+  background: rgba(229, 194, 120, 0.28);
+}
+
+.maqasid-save-range-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.maqasid-bookmark-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.maqasid-bookmark-item {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.maqasid-bookmark-open {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.maqasid-bookmark-open:hover {
+  border-color: var(--gold-dim);
+  background: var(--surface-hover);
+}
+
+.maqasid-bookmark-delete {
+  width: 36px;
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #fecaca;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.maqasid-bookmark-empty {
+  color: var(--text2);
+  font-size: 13px;
+  padding: 6px 2px;
+}
+
+.ayah-card.maqasid-range-highlight {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(229, 194, 120, 0.22), var(--shadow-gold);
+}
+
+.maqasid-bookmark-preview {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(229, 194, 120, 0.42);
+  border-radius: 16px;
+  background: #17243c;
+}
+
+.maqasid-bookmark-preview-heading {
+  color: #f7e7c4;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.maqasid-bookmark-preview-verse {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  line-height: 1.8;
+}
+
+.maqasid-bookmark-preview-verse strong {
+  display: block;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.maqasid-bookmark-preview-verse p {
+  margin: 6px 0 0;
+}
+
+.maqasid-item[hidden] {
+  display: none;
+}
+
+.maqasid-item.maqasid-bookmark-focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(229, 194, 120, 0.22), 0 8px 24px rgba(229, 194, 120, 0.14);
+}
